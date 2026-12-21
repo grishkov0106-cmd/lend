@@ -18,6 +18,7 @@ const items=[
 const $=s=>document.querySelector(s), grid=$('.grid'), dialog=$('dialog');
 const motionState=window.__motion||(window.__motion={on:true});
 const reduced={get matches(){return !motionState.on}};
+const barOffset=()=>{const v=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--bar-h'),10);return isFinite(v)&&v>0?v:18};
 let group=0, favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem('nastya-favs')||'[]').filter(id=>items.some(x=>x.id===id)))}catch{}
 const money=x=>x.price.toLocaleString('ru-RU')+' ₽';
@@ -66,7 +67,7 @@ for(const event of ['wheel','touchstart','pointerdown','keydown','popstate'])
 function goToSection(target){
  stopScroll();
  const start=scrollY;
- const end=Math.max(0,Math.min(start+target.getBoundingClientRect().top-18,document.documentElement.scrollHeight-innerHeight));
+ const end=Math.max(0,Math.min(start+target.getBoundingClientRect().top-barOffset(),document.documentElement.scrollHeight-innerHeight));
  const duration=Math.min(900,430+Math.abs(end-start)*.19);
  const then=performance.now();
  function tick(now){
