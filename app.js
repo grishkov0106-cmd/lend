@@ -21,10 +21,27 @@ try{favorites=new Set(JSON.parse(localStorage.getItem('nastya-favs')||'[]').filt
 const money=x=>x.price.toLocaleString('ru-RU')+' ₽';
 const icon='<svg aria-hidden="true"><use href="#heart"/></svg>';
 $('.filters').innerHTML=categories.map((name,i)=>`<button data-index="${i}">${name}</button>`).join('');
-function render(){
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const reveal=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(!entry.isIntersecting)continue;
+  const el=entry.target;
+  reveal.unobserve(el);
+  if(!reduced.matches)el.animate(
+   [{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],
+   {duration:460,delay:Math.min(3,Math.floor(entry.boundingClientRect.left/entry.boundingClientRect.width))*55,
+    easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'}
+  );
+ }
+},{threshold:0.03});
+function updateCount(){
  const count=$('#saved span');
  count.hidden=!favorites.size;
  count.textContent=favorites.size;
+}
+function render(){
+ updateCount();
+ reveal.disconnect();
  document.querySelectorAll('.filters button').forEach((btn,i)=>btn.setAttribute('aria-pressed',group===i));
  let list=items.filter(x=>group===5?favorites.has(x.id):!group||x.group===group);
  const sort=$('select').value;
@@ -32,9 +49,41 @@ function render(){
  grid.innerHTML=list.map(x=>`<article data-id="${x.id}">
  <button class="card"><span class="pic"><img src="assets/p${x.photo}.jpg" alt="" loading="lazy"></span><b>${x.name}</b><span class="price">${money(x)}</span></button>
  <button class="like" aria-label="Избранное — ${x.name}" aria-pressed="${favorites.has(x.id)}">${icon}</button></article>`).join('')||'<p class="empty">Нажмите на сердечко у понравившейся броши, чтобы сохранить её здесь.</p>';
+ for(const card of grid.children)reveal.observe(card);
+ reveal.observe($('#about'));
 }
-$('.filters').onclick=e=>{if(e.target.closest('button')){group=+e.target.closest('button').dataset.index;render()}};
-$('#saved').onclick=()=>{group=5;render();$('#catalog').scrollIntoView();$('.filters button:last-child').focus({preventScroll:true})};
+$('.filters').onclick=e=>{
+ const button=e.target.closest('button');
+ if(button&&group!==+button.dataset.index){group=+button.dataset.index;render()}
+};
+let frame;
+function stopScroll(){cancelAnimationFrame(frame)}
+for(const event of ['wheel','touchstart','pointerdown','keydown','popstate'])
+ window.addEventListener(event,stopScroll,{passive:true});
+function goToSection(target){
+ stopScroll();
+ const start=scrollY;
+ const end=Math.max(0,Math.min(start+target.getBoundingClientRect().top-18,document.documentElement.scrollHeight-innerHeight));
+ const duration=Math.min(900,430+Math.abs(end-start)*.19);
+ const then=performance.now();
+ function tick(now){
+  const t=reduced.matches?1:Math.min(1,Math.max(0,(now-then)/duration));
+  window.scrollTo({top:start+(end-start)*t*t*(3-2*t),behavior:'instant'});
+  if(t<1)frame=requestAnimationFrame(tick);
+ }
+ tick(then);
+}
+document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ const target=$(link.hash);
+ if(!target)return;
+ event.preventDefault();
+ if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+ target.tabIndex=-1;
+ target.focus({preventScroll:true});
+ goToSection(target);
+}));
+$('#saved').onclick=()=>{group=5;render();$('.filters button:last-child').focus({preventScroll:true});goToSection($('#catalog'))};
 $('select').onchange=render;
 grid.onclick=e=>{
  const article=e.target.closest('article');
@@ -43,12 +92,21 @@ grid.onclick=e=>{
  if(e.target.closest('.like')){
   favorites.has(x.id)?favorites.delete(x.id):favorites.add(x.id);
   try{localStorage.setItem('nastya-favs',JSON.stringify([...favorites]))}catch{}
-  render();
-  ($('[data-id="'+x.id+'"] .like')||$('.filters button:last-child')).focus({preventScroll:true});
+  if(group===5){
+   render();
+   ($('.like')||$('.filters button:last-child')).focus({preventScroll:true});
+  }else{
+   updateCount();
+   const like=article.querySelector('.like');
+   like.setAttribute('aria-pressed',favorites.has(x.id));
+   if(!reduced.matches)like.querySelector('svg').animate(
+    [{scale:'1'},{scale:'1.38',offset:.35},{scale:'.92',offset:.72},{scale:'1'}],{duration:370});
+  }
   return;
  }
  $('#product').innerHTML=`<img src="assets/p${x.photo}.jpg" alt="Брошь «${x.name}»"><div><h2 id="name">${x.name}</h2><p class="price">${money(x)}</p><p>${x.info}</p><p>Уточните наличие и цену у Насти.</p><a class="btn" href="https://vk.me/broochesotnasty" target="_blank" rel="noopener"><svg><use href="#vk"/></svg>Написать в ВК</a><a href="https://vk.ru/product-218489760_${x.id}" target="_blank" rel="noopener">Карточка в ВК ↗</a></div>`;
  dialog.showModal();
+ dialog.scrollTop=0;
 };
 $('.close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
