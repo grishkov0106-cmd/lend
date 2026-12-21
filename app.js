@@ -16,12 +16,13 @@ const items=[
  [13,'Губы',1000,4,13585932,'Брошь с красными и розовыми кристаллами.']
 ].map(([photo,name,price,group,id,info])=>({photo,name,price,group,id,info}));
 const $=s=>document.querySelector(s), grid=$('.grid'), dialog=$('dialog');
+const motionState=window.__motion||(window.__motion={on:true});
+const reduced={get matches(){return !motionState.on}};
 let group=0, favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem('nastya-favs')||'[]').filter(id=>items.some(x=>x.id===id)))}catch{}
 const money=x=>x.price.toLocaleString('ru-RU')+' ₽';
 const icon='<svg aria-hidden="true"><use href="#heart"/></svg>';
 $('.filters').innerHTML=categories.map((name,i)=>`<button data-index="${i}">${name}</button>`).join('');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const reveal=new IntersectionObserver(entries=>{
  for(const entry of entries){
   if(!entry.isIntersecting)continue;
@@ -49,8 +50,10 @@ function render(){
  grid.innerHTML=list.map(x=>`<article data-id="${x.id}">
  <button class="card"><span class="pic"><img src="assets/p${x.photo}.jpg" alt="" loading="lazy"></span><b>${x.name}</b><span class="price">${money(x)}</span></button>
  <button class="like" aria-label="Избранное — ${x.name}" aria-pressed="${favorites.has(x.id)}">${icon}</button></article>`).join('')||'<p class="empty">Нажмите на сердечко у понравившейся броши, чтобы сохранить её здесь.</p>';
- for(const card of grid.children)reveal.observe(card);
- reveal.observe($('#about'));
+ if(!window.__fx){
+  for(const card of grid.children)reveal.observe(card);
+  reveal.observe($('#about'));
+ }
 }
 $('.filters').onclick=e=>{
  const button=e.target.closest('button');
@@ -87,8 +90,9 @@ $('#saved').onclick=()=>{group=5;render();$('.filters button:last-child').focus(
 $('select').onchange=render;
 grid.onclick=e=>{
  const article=e.target.closest('article');
- if(!article)return;
+ if(!article||article.classList.contains('ghost'))return;
  const x=items.find(a=>a.id===+article.dataset.id);
+ if(!x)return;
  if(e.target.closest('.like')){
   favorites.has(x.id)?favorites.delete(x.id):favorites.add(x.id);
   try{localStorage.setItem('nastya-favs',JSON.stringify([...favorites]))}catch{}
