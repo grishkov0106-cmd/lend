@@ -1,18 +1,37 @@
-/* fx.css — движение витрины. Не зависит от настройки «анимации Windows». */
-html{scrollbar-color:#922e51 #f7e6e7;scrollbar-width:thin}
+/* fx.css — движение + адаптив (планшеты, телефоны, ландшафт, safe-area). */
+html{scrollbar-color:#922e51 #f7e6e7;scrollbar-width:thin;scroll-padding-top:var(--bar-h,18px)}
 html.fx-on{scroll-behavior:auto}
+body{-webkit-tap-highlight-color:rgba(146,46,81,.12);overflow-x:hidden}
+button,.fx-sw,.fx-min{-webkit-user-select:none;user-select:none}
+section[id],div[id]{scroll-margin-top:var(--bar-h,18px)}
 ::-webkit-scrollbar{width:12px;height:12px}
 ::-webkit-scrollbar-track{background:#f7e6e7}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#b04066,#7d2440);border:3px solid #f7e6e7;border-radius:20px}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c8517a,#922e51)}
 ::-webkit-scrollbar-corner{background:#f7e6e7}
 
+/* ---------- липкая шапка ---------- */
+header{position:sticky;top:0;z-index:50;background:#fffdfae8;backdrop-filter:blur(14px) saturate(1.15);
+ border-bottom:1px solid transparent;transition:box-shadow .3s,border-color .3s,background-color .3s}
+body.scrolled header{border-bottom-color:#f0e2e4;box-shadow:0 8px 24px #39262d14}
+.bar{transition:height .32s cubic-bezier(.2,.7,.25,1),padding .32s cubic-bezier(.2,.7,.25,1)}
+.logo{transition:font-size .32s cubic-bezier(.2,.7,.25,1)}
+.logo svg{transition:width .32s,height .32s,transform .34s cubic-bezier(.2,.7,.25,1)}
+body.compact .bar{height:64px}
+body.compact .logo{font-size:27px}
+body.compact .logo svg{width:36px;height:37px}
+nav a{position:relative;text-decoration:none!important;transition:color .25s}
+nav a:after{content:"";position:absolute;bottom:10%;left:0;right:0;height:1px;background:var(--wine);
+ scale:0 1;transform-origin:0 50%;transition:scale .3s cubic-bezier(.2,.7,.25,1)}
+nav a:is(:hover,:focus-visible):after,nav a[aria-current=true]:after{scale:1}
+nav a[aria-current=true]{color:var(--wine)}
+
+/* ---------- движение ---------- */
 @keyframes fxArrive{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
 @keyframes fxPin{from{opacity:0;translate:0 34px;rotate:var(--tilt);scale:.94}to{opacity:1;translate:0 0;rotate:0deg;scale:1}}
 @keyframes fxStitch{from{stroke-dashoffset:120}to{stroke-dashoffset:0}}
 @keyframes fxFlutter{50%{rotate:10deg;scale:1.1}}
 @keyframes fxRing{from{opacity:.8;scale:1}to{opacity:0;scale:1.85}}
-
 html.fx-on .lead>*{animation:fxArrive .7s cubic-bezier(.2,.7,.25,1) backwards}
 html.fx-on .lead p{animation-delay:.12s}
 html.fx-on .lead .btn{animation-delay:.24s}
@@ -20,7 +39,6 @@ html.fx-on .bird{--tilt:-6deg;animation:fxPin .85s cubic-bezier(.2,.85,.3,1.14) 
 html.fx-on .flower{--tilt:7deg;animation:fxPin .88s cubic-bezier(.2,.85,.3,1.14) .26s backwards}
 html.fx-on .shine{animation:fxArrive .45s .8s backwards,fxFlutter 1.3s 1.05s}
 html.fx-on .thread{animation:fxArrive .7s .5s backwards,fxStitch 2.2s .5s ease-out}
-
 html.fx-on .lead,html.fx-on .bird,html.fx-on .flower,html.fx-on .thread,html.fx-on .shine{translate:0 var(--par,0px)}
 html.fx-on .bird,html.fx-on .flower{will-change:translate}
 html.fx-on .lead{opacity:var(--lo,1)}
@@ -30,7 +48,6 @@ html.fx-on .pic img{scale:var(--zoom,1.1);translate:0 var(--py,0px);rotate:var(-
 html.fx-on .btn{translate:var(--mx,0px) var(--my,0px)}
 html.fx-on .grid{position:relative}
 article.ghost{position:absolute;margin:0;pointer-events:none;z-index:0}
-
 html.fx-on .btn,html.fx-on .filters button,html.fx-on .like,html.fx-on .close,html.fx-on #saved,
 html.fx-on .card,html.fx-on .pic,html.fx-on figure{
  transition:transform .3s cubic-bezier(.2,.7,.25,1),scale .22s,translate .34s cubic-bezier(.2,.7,.25,1),
@@ -40,14 +57,9 @@ html.fx-on .btn svg,html.fx-on .logo svg,html.fx-on #saved svg,html.fx-on .close
 html.fx-on .pic img{transition:transform .5s cubic-bezier(.2,.7,.25,1),opacity .5s ease!important}
 html.fx-on .btn:active,html.fx-on button:active{scale:.95}
 html.fx-on .filters button:active,html.fx-on .like:active,html.fx-on .close:active{background-color:#efd2d9;color:var(--wine)}
-html.fx-on nav a{position:relative;text-decoration:none!important}
-html.fx-on nav a:after{content:"";position:absolute;bottom:10%;left:0;right:0;height:1px;background:var(--wine);
- scale:0 1;transform-origin:0 50%;transition:scale .3s cubic-bezier(.2,.7,.25,1)!important}
-html.fx-on nav a:is(:hover,:focus-visible):after{scale:1}
 html.fx-on .like.pop:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--wine);
  pointer-events:none;animation:fxRing .55s cubic-bezier(.2,.7,.25,1) forwards}
 .fx-spark{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--wine);pointer-events:none}
-
 @media(hover:hover){
  html.fx-on .btn:hover{box-shadow:0 8px 20px #922e5138;transform:translateY(-2px)}
  html.fx-on .lead .btn:hover svg{transform:translateX(6px)}
@@ -62,7 +74,6 @@ html.fx-on .like.pop:after{content:"";position:absolute;inset:0;border-radius:50
 @media(hover:hover) and (pointer:fine){
  html.fx-on .pic{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 }
-
 html.fx-on dialog{opacity:0;translate:0 20px;scale:.96;
  transition:opacity .26s,translate .34s cubic-bezier(.2,.8,.3,1.1),scale .34s cubic-bezier(.2,.8,.3,1.1),
  display .34s allow-discrete,overlay .34s allow-discrete!important}
@@ -73,43 +84,143 @@ html.fx-on dialog[open]::backdrop{background:#26141bb0}
  html.fx-on dialog[open]{opacity:0;translate:0 20px;scale:.96}
  html.fx-on dialog[open]::backdrop{background:transparent}
 }
+html.fx-off *{animation:none!important}
+html.fx-off .pic img{scale:1;translate:0 0;rotate:0deg}
 
+/* ---------- служебные элементы ---------- */
 .fx-rail{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;pointer-events:none;
  background:linear-gradient(90deg,#922e51,#c0567c 55%,#d9a441);transform-origin:0 50%;scale:0 1;opacity:.92}
-.fx-top{position:fixed;right:22px;bottom:22px;z-index:65;width:52px;height:52px;border-radius:50%;
+.fx-top{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:65;width:52px;height:52px;border-radius:50%;
  background:var(--paper);color:var(--wine);border:1px solid #e6d3d6;box-shadow:0 10px 26px #39262d24;
  display:grid;place-items:center;opacity:0;scale:.7;translate:0 12px;pointer-events:none;
  transition:opacity .3s,scale .35s cubic-bezier(.2,.8,.3,1.2),translate .35s,background-color .25s,color .25s!important}
 .fx-top.on{opacity:1;scale:1;translate:0 0;pointer-events:auto}
 .fx-top:hover{background:var(--wine);color:#fff}
 .fx-top svg{width:22px;height:22px;transform:rotate(-90deg)}
-
-.fx-panel{position:fixed;left:20px;bottom:20px;z-index:66;width:240px;padding:13px 15px 14px;border-radius:20px;
- background:#fffdfaf2;border:1px solid #ecd9dc;box-shadow:0 16px 40px #39262d1f;backdrop-filter:blur(10px);
- font:500 13px/1.45 Man,Arial,sans-serif;color:var(--ink)}
+.fx-panel{position:fixed;left:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:66;width:242px;
+ padding:13px 15px 14px;border-radius:20px;background:#fffdfaf5;border:1px solid #ecd9dc;
+ box-shadow:0 16px 40px #39262d1f;backdrop-filter:blur(10px);font:500 13px/1.45 Man,Arial,sans-serif;color:var(--ink)}
 .fx-panel h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font:600 20px/1 Pen;color:var(--wine)}
-.fx-min{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--wine);background:#f6e7e9;font:600 16px/1 Man}
+.fx-min{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--wine);background:#f6e7e9;font:600 17px/1 Man;flex:none}
 .fx-min:hover{background:#efd2d9}
-.fx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0}
+.fx-body{max-height:min(58vh,360px);overflow-y:auto;overscroll-behavior:contain}
+.fx-body::-webkit-scrollbar{width:8px}
+.fx-body::-webkit-scrollbar-track{background:#f6e7e9;border-radius:8px}
+.fx-body::-webkit-scrollbar-thumb{border:2px solid #f6e7e9}
+.fx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
 .fx-row span{flex:1}
-.fx-sw{position:relative;width:44px;height:24px;border-radius:20px;background:#e7d6d9;flex:none;transition:background-color .25s!important}
-.fx-sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fffdfa;
+.fx-sw{position:relative;width:46px;height:26px;border-radius:20px;background:#e7d6d9;flex:none;transition:background-color .25s!important}
+.fx-sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fffdfa;
  box-shadow:0 1px 3px #39262d33;transition:translate .28s cubic-bezier(.2,.8,.3,1.3)!important}
 .fx-sw[aria-pressed=true]{background:var(--wine)}
 .fx-sw[aria-pressed=true]:after{translate:20px 0}
-.fx-range{-webkit-appearance:none;appearance:none;width:106px;height:22px;background:none;flex:none}
+.fx-range{-webkit-appearance:none;appearance:none;width:108px;height:26px;background:none;flex:none;touch-action:none}
 .fx-range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:#e7d6d9}
-.fx-range::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--wine);box-shadow:0 1px 4px #922e5159}
+.fx-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--wine);box-shadow:0 1px 4px #922e5159}
 .fx-range::-moz-range-track{height:4px;border-radius:4px;background:#e7d6d9}
-.fx-range::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--wine)}
+.fx-range::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--wine)}
 .fx-reset{margin-top:8px;font-size:12px;color:var(--wine);text-decoration:underline;text-underline-offset:3px}
 .fx-note{margin:8px 0 0;font-size:11px;line-height:1.35;color:#7d6067}
 .fx-panel.min{width:auto;padding:10px 14px}
 .fx-panel.min .fx-body{display:none}
 .fx-panel.min h3{margin:0}
-@media(max-width:720px){
- .fx-panel{left:12px;bottom:12px;width:212px}
- .fx-top{right:12px;bottom:12px;width:46px;height:46px}
+
+/* ---------- планшеты ---------- */
+@media(max-width:1050px){
+ .fx-panel{width:226px;left:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
+ .fx-top{right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
 }
-html.fx-off *{animation:none!important}
-html.fx-off .pic img{scale:1;translate:0 0;rotate:0deg}
+@media(max-width:860px){
+ .bar{padding:8px 0 0;height:auto}
+ body.compact .bar{height:auto;padding-top:4px}
+ body.compact .logo{font-size:24px}
+ body.compact .logo svg{width:31px;height:32px}
+ nav{order:3;width:100%;justify-content:flex-start;gap:0;margin-top:4px;border-top:1px solid #f2e5e7;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:#c98da3 transparent}
+ nav::-webkit-scrollbar{height:3px}
+ nav::-webkit-scrollbar-track{background:transparent}
+ nav::-webkit-scrollbar-thumb{background:#c98da3;border:0;border-radius:3px}
+ nav a{flex:1 0 auto;justify-content:center;padding:0 16px;min-height:46px;white-space:nowrap;scroll-snap-align:center}
+ body.compact nav a{min-height:40px}
+ nav a:after{bottom:7px;left:16px;right:16px}
+ #product{grid-template-columns:1fr}
+ #product img{height:min(46vh,340px);object-fit:contain;background:var(--rose)}
+ #product>div{padding:24px 22px}
+ #product h2{font-size:34px}
+ .details{gap:34px}
+}
+
+/* ---------- телефоны ---------- */
+@media(max-width:720px){
+ .fx-panel{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:11px 14px;border-radius:18px}
+ .fx-panel.min{width:auto;padding:9px 14px}
+ .fx-panel h3{font-size:19px;margin-bottom:8px}
+ .fx-body{max-height:min(50vh,320px);padding-right:4px}
+ .fx-row{margin:12px 0}
+ .fx-min{width:36px;height:36px}
+ .fx-sw{width:54px;height:30px}
+ .fx-sw:after{width:24px;height:24px}
+ .fx-sw[aria-pressed=true]:after{translate:24px 0}
+ .fx-range{width:132px;height:32px}
+ .fx-range::-webkit-slider-thumb{width:24px;height:24px;margin-top:-10px}
+ .fx-range::-moz-range-thumb{width:24px;height:24px}
+ .fx-reset{font-size:13px;padding:6px 0}
+ .fx-top{right:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:46px;height:46px}
+ body.fx-sheet-open .fx-top{opacity:0;pointer-events:none;translate:0 10px}
+ .intro{padding:26px 0 18px}
+ .album{width:min(94%,430px)}
+ .catalog{padding:30px 0 52px}
+ .fx-rail{height:2px}
+}
+@media(max-width:520px){
+ nav a{padding:0 12px;font-size:14px}
+ nav a:after{left:12px;right:12px}
+ .fx-panel h3{font-size:18px}
+ .fx-note{font-size:10.5px}
+ #product>div{padding:20px 18px}
+ #product h2{font-size:30px}
+ #product .btn{width:100%}
+}
+@media(max-width:359px){
+ .wrap{width:94%}
+ .logo{font-size:21px}
+ .logo svg{width:28px;height:29px}
+ body.compact .logo{font-size:19px}
+ .filters{grid-template-columns:repeat(2,1fr)}
+ .grid{gap:18px 10px}
+ .card b{font-size:20px}
+ h1{font-size:min(16vw,72px)}
+ .fx-panel{left:8px;right:8px}
+ .fx-top{right:10px;width:44px;height:44px}
+ nav a{padding:0 10px;font-size:13px}
+}
+
+/* ---------- тач ---------- */
+@media(hover:none){
+ .like,.close,#saved{width:44px;height:44px}
+ .like{top:6px;right:6px}
+ .like svg{width:20px}
+ .filters button{min-height:44px}
+ .fx-min{width:38px;height:38px}
+ .fx-top{width:48px;height:48px}
+ html.fx-on .card:active .pic{translate:0 -2px;box-shadow:0 8px 20px #39262d21}
+ html.fx-on .filters button:active{background-color:#efd2d9}
+}
+
+/* ---------- ландшафт телефона ---------- */
+@media(max-height:520px) and (orientation:landscape){
+ .intro{min-height:auto;padding:18px 0 16px}
+ .album{max-width:330px}
+ h1{font-size:min(6.4vw,54px)}
+ .fx-body{max-height:42vh}
+ .fx-panel{width:216px;left:12px;right:auto;bottom:calc(10px + env(safe-area-inset-bottom))}
+ .fx-panel.min{width:auto}
+ .fx-top{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:42px;height:42px}
+ body.fx-sheet-open .fx-top{opacity:1;pointer-events:auto;translate:0 0}
+ #product img{height:38vh}
+ .catalog{padding:24px 0 40px}
+}
+@media(prefers-reduced-motion:reduce){
+ header,.bar,.logo,.logo svg,nav a:after{transition:none}
+}
